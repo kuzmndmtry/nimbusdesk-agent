@@ -22,12 +22,19 @@ services:
     command: ["uvicorn", "nimbus.api.domain:app", "--host", "0.0.0.0", "--port", "8001"]
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-nimbus}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-nimbusdesk}
+      NIMBUS_TOKEN_ALICE: ${NIMBUS_TOKEN_ALICE}
+      NIMBUS_TOKEN_ANTON: ${NIMBUS_TOKEN_ANTON}
+      NIMBUS_TOKEN_OLGA: ${NIMBUS_TOKEN_OLGA}
+      NIMBUS_TOKEN_BORIS: ${NIMBUS_TOKEN_BORIS}
+      SERVICE_STATE_PATH: /app/data/service_state.json
+    volumes:
+      - ./data:/app/data:ro
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "8001:8001"
-    restart: unless-stopped  
+    restart: unless-stopped
   agent:
     build: .
     command: ["uvicorn", "nimbus.api.agent:app", "--host", "0.0.0.0", "--port", "8000"]
