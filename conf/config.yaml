@@ -1,0 +1,13 @@
+model:
+  backend: ollama
+  base_url: http://host.docker.internal:11434
+  llm: qwen2.5:3b
+  embedder: nomic-embed-text:latest
+
+retrieval:
+  top_k: 5
+  embedding_dimension: 768
+
+runtime:
+  max_agent_steps: 6
+  request_timeout_seconds: 60
