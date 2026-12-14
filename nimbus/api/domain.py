@@ -253,3 +253,98 @@ def delete_memory(
         raise HTTPException(status_code=404, detail="Memory not found")
 
     return {"status": "deleted", "memory_key": memory_key}
+
+class CreateTicketRequest(BaseModel):
+    subject: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=5, max_length=5000)
+
+
+@app.post("/tickets")
+def create_ticket(
+    request: CreateTicketRequest,
+    idempotency_key: str = Header(alias="Idempotency-Key"),
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+
+    if not idempotency_key.strip() or len(idempotency_key) > 200:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Idempotency-Key",
+        )
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            # Пытаемся создать новое обращение.
+            cur.execute(
+                """
+                INSERT INTO agent.support_tickets (
+                    user_id, tenant_id, idempotency_key,
+                    subject, description
+                )
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (user_id, idempotency_key)
+                DO NOTHING
+                RETURNING id, ticket_id, subject, description,
+                          status, created_at
+                """,
+                (
+                    identity["user_id"],
+                    identity["tenant_id"],
+                    idempotency_key,
+                    request.subject,
+                    request.description,
+                ),
+            )
+
+            row = cur.fetchone()
+
+            # Если ключ уже существует, возвращаем прежнее обращение.
+            if row is None:
+                cur.execute(
+                    """
+                    SELECT id, ticket_id, subject, description,
+                           status, created_at
+                    FROM agent.support_tickets
+                    WHERE user_id = %s
+                      AND tenant_id = %s
+                      AND idempotency_key = %s
+                    """,
+                    (
+                        identity["user_id"],
+                        identity["tenant_id"],
+                        idempotency_key,
+                    ),
+                )
+                row = cur.fetchone()
+
+            if row is None:
+                raise HTTPException(
+                    status_code=500,
+                    detail="Could not create or retrieve ticket",
+                )
+
+            # Генерируем номер, пока соединение ещё открыто.
+            if row[1] is None:
+                ticket_id = f"T{row[0]:06d}"
+
+                cur.execute(
+                    """
+                    UPDATE agent.support_tickets
+                    SET ticket_id = %s
+                    WHERE id = %s
+                    RETURNING id, ticket_id, subject, description,
+                              status, created_at
+                    """,
+                    (ticket_id, row[0]),
+                )
+                row = cur.fetchone()
+
+    return {
+        "id": row[0],
+        "ticket_id": row[1],
+        "subject": row[2],
+        "description": row[3],
+        "status": row[4],
+        "created_at": row[5].isoformat(),
+    }
