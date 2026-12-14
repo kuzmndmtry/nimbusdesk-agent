@@ -1,3 +1,5 @@
+import hashlib
+
 import json
 import os
 import hmac
@@ -347,4 +349,159 @@ def create_ticket(
         "description": row[3],
         "status": row[4],
         "created_at": row[5].isoformat(),
+    }
+
+class TicketProposalRequest(BaseModel):
+    subject: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=5, max_length=5000)
+
+
+@app.post("/ticket-proposals")
+def create_ticket_proposal(
+    request: TicketProposalRequest,
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+    content_hash = hashlib.sha256(
+        f"{request.subject}\n{request.description}".encode("utf-8")
+    ).hexdigest()
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO agent.ticket_proposals (
+                    user_id, tenant_id, subject, description, content_hash
+                )
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id, subject, description, status, created_at
+                """,
+                (
+                    identity["user_id"],
+                    identity["tenant_id"],
+                    request.subject,
+                    request.description,
+                    content_hash,
+                ),
+            )
+            row = cur.fetchone()
+
+    return {
+        "proposal_id": row[0],
+        "subject": row[1],
+        "description": row[2],
+        "status": row[3],
+        "created_at": row[4].isoformat(),
+        "confirmation_required": True,
+    }
+
+
+@app.post("/ticket-proposals/{proposal_id}/confirm")
+def confirm_ticket_proposal(
+    proposal_id: int,
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id, subject, description, content_hash, status, ticket_id
+                FROM agent.ticket_proposals
+                WHERE id = %s AND user_id = %s AND tenant_id = %s
+                FOR UPDATE
+                """,
+                (
+                    proposal_id,
+                    identity["user_id"],
+                    identity["tenant_id"],
+                ),
+            )
+            proposal = cur.fetchone()
+
+            if proposal is None:
+                raise HTTPException(status_code=404, detail="Proposal not found")
+
+            expected_hash = hashlib.sha256(
+                f"{proposal[1]}\n{proposal[2]}".encode("utf-8")
+            ).hexdigest()
+
+            if not hmac.compare_digest(proposal[3], expected_hash):
+                raise HTTPException(status_code=409, detail="Proposal content changed")
+
+            if proposal[4] not in ("pending", "confirmed"):
+                raise HTTPException(status_code=409, detail="Proposal cannot be confirmed")
+
+            idempotency_key = f"proposal:{proposal_id}"
+
+            cur.execute(
+                """
+                INSERT INTO agent.support_tickets (
+                    user_id, tenant_id, idempotency_key, subject, description
+                )
+                VALUES (%s, %s, %s, %s, %s)
+                ON CONFLICT (user_id, idempotency_key) DO NOTHING
+                RETURNING id, ticket_id, subject, description, status, created_at
+                """,
+                (
+                    identity["user_id"],
+                    identity["tenant_id"],
+                    idempotency_key,
+                    proposal[1],
+                    proposal[2],
+                ),
+            )
+            ticket = cur.fetchone()
+
+            if ticket is None:
+                cur.execute(
+                    """
+                    SELECT id, ticket_id, subject, description, status, created_at
+                    FROM agent.support_tickets
+                    WHERE user_id = %s AND tenant_id = %s AND idempotency_key = %s
+                    """,
+                    (
+                        identity["user_id"],
+                        identity["tenant_id"],
+                        idempotency_key,
+                    ),
+                )
+                ticket = cur.fetchone()
+
+            if ticket is None:
+                raise HTTPException(status_code=500, detail="Could not retrieve ticket")
+
+            if ticket[1] is None:
+                ticket_id = f"T{ticket[0]:06d}"
+                cur.execute(
+                    """
+                    UPDATE agent.support_tickets
+                    SET ticket_id = %s
+                    WHERE id = %s
+                    RETURNING id, ticket_id, subject, description, status, created_at
+                    """,
+                    (ticket_id, ticket[0]),
+                )
+                ticket = cur.fetchone()
+
+            cur.execute(
+                """
+                UPDATE agent.ticket_proposals
+                SET status = 'confirmed',
+                    ticket_id = %s,
+                    confirmed_at = COALESCE(confirmed_at, now())
+                WHERE id = %s
+                """,
+                (ticket[1], proposal_id),
+            )
+
+    return {
+        "status": "confirmed",
+        "proposal_id": proposal_id,
+        "ticket_id": ticket[1],
+        "subject": ticket[2],
+        "description": ticket[3],
+        "ticket_status": ticket[4],
+        "created_at": ticket[5].isoformat(),
     }

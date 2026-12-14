@@ -1,0 +1,28 @@
+{
+  "trace_type": "lost_write_retry",
+  "started_at": "2026-12-14T20:18:01.948206+00:00",
+  "user": "alice",
+  "steps": [
+    {
+      "step": "create_proposal",
+      "http_status": 200,
+      "proposal_id": 15,
+      "confirmation_required": true
+    },
+    {
+      "step": "first_confirmation",
+      "http_status": 200,
+      "response_discarded_by_test": true
+    },
+    {
+      "step": "retry_confirmation",
+      "http_status": 200,
+      "status": "confirmed",
+      "ticket_id": "T000030",
+      "duration_seconds": 0.0229
+    }
+  ],
+  "proposal_id": 15,
+  "ticket_id": "T000030",
+  "result": "success"
+}

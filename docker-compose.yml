@@ -45,6 +45,7 @@ services:
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text:latest}
+      RETRIEVAL_MODE: ${RETRIEVAL_MODE:-baseline}
       DOMAIN_API_URL: http://domain:8001
     depends_on:
       db:

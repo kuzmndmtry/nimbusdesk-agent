@@ -1,0 +1,299 @@
+{
+  "trace_type": "normal_request",
+  "started_at": "2026-12-14T20:15:45.971804+00:00",
+  "request_id": "295f4e53-79ff-43a0-bf40-3dfefc39c6dd",
+  "user": "alice",
+  "message": "Какой максимальный размер загружаемого файла на тарифе Team?",
+  "http_status": 200,
+  "status": "completed",
+  "model": "qwen2.5:3b",
+  "retrieval_mode": "baseline",
+  "config_version": "not-set",
+  "ttft_seconds": 5.0809,
+  "duration_seconds": 5.8762,
+  "answer": "На тарифе Team максимальный размер загружаемого файла составляет 10240 МиБ (10 ГБ).",
+  "sources": [
+    {
+      "document_id": "upload_limits",
+      "version": 2,
+      "title": "Размер загружаемого файла"
+    },
+    {
+      "document_id": "version_history",
+      "version": 1,
+      "title": "Версии файлов"
+    },
+    {
+      "document_id": "roles",
+      "version": 1,
+      "title": "Роли в приложении"
+    },
+    {
+      "document_id": "storage_quota",
+      "version": 1,
+      "title": "Квота организации"
+    },
+    {
+      "document_id": "deleted_retention",
+      "version": 2,
+      "title": "Восстановление удалённых файлов"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "get_account",
+      "data": {
+        "user_id": "alice",
+        "tenant_id": "aurora",
+        "role": "user",
+        "name": "Aurora",
+        "plan": "Team",
+        "region": "eu",
+        "storage_used_gib": 480,
+        "storage_limit_gib": 500
+      }
+    }
+  ],
+  "events": [
+    {
+      "event": "finish",
+      "data": {
+        "request_id": "295f4e53-79ff-43a0-bf40-3dfefc39c6dd",
+        "status": "completed"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "На"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " т"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "ар"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "иф"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "е"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " Team"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " максималь"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "ный"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " размер"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " заг"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "руж"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "аем"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "ого"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " файла"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " составляет"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " "
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "1"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "0"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "2"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "4"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "0"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " Ми"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "Б"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " ("
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "1"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "0"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": " Г"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": "Б"
+      }
+    },
+    {
+      "event": "text",
+      "data": {
+        "content": ")."
+      }
+    },
+    {
+      "event": "sources",
+      "data": {
+        "items": [
+          {
+            "document_id": "upload_limits",
+            "version": 2,
+            "title": "Размер загружаемого файла"
+          },
+          {
+            "document_id": "version_history",
+            "version": 1,
+            "title": "Версии файлов"
+          },
+          {
+            "document_id": "roles",
+            "version": 1,
+            "title": "Роли в приложении"
+          },
+          {
+            "document_id": "storage_quota",
+            "version": 1,
+            "title": "Квота организации"
+          },
+          {
+            "document_id": "deleted_retention",
+            "version": 2,
+            "title": "Восстановление удалённых файлов"
+          }
+        ]
+      }
+    },
+    {
+      "event": "tools",
+      "data": {
+        "items": [
+          {
+            "tool": "get_account",
+            "data": {
+              "user_id": "alice",
+              "tenant_id": "aurora",
+              "role": "user",
+              "name": "Aurora",
+              "plan": "Team",
+              "region": "eu",
+              "storage_used_gib": 480,
+              "storage_limit_gib": 500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "event": "finish",
+      "data": {
+        "request_id": "295f4e53-79ff-43a0-bf40-3dfefc39c6dd",
+        "status": "completed"
+      }
+    }
+  ]
+}

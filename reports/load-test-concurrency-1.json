@@ -1,0 +1,136 @@
+{
+  "timestamp": "2026-12-14T20:28:57.858907+00:00",
+  "url": "http://localhost:8000",
+  "model": "qwen2.5:3b",
+  "retrieval_mode": "baseline",
+  "concurrency": 1,
+  "warmup": {
+    "index": 0,
+    "query": "Расскажи кратко о NimbusDesk.",
+    "status": "success",
+    "request_id": "c6a5effc-69c1-4cd1-b2cf-d03d4b8176e9",
+    "request_status": "completed",
+    "ttft_seconds": 3.2445,
+    "duration_seconds": 10.434,
+    "text_chars": 939,
+    "error": null
+  },
+  "total": 10,
+  "successful": 10,
+  "errors": 0,
+  "error_rate": 0.0,
+  "median_ttft_seconds": 2.3597,
+  "median_duration_seconds": 6.0659,
+  "results": [
+    {
+      "index": 1,
+      "query": "Какие ограничения на размер загружаемого файла для тарифа Team?",
+      "status": "success",
+      "request_id": "1d955042-c134-44b3-96a2-cbb92198796c",
+      "request_status": "completed",
+      "ttft_seconds": 2.9687,
+      "duration_seconds": 4.685,
+      "text_chars": 191,
+      "error": null
+    },
+    {
+      "index": 2,
+      "query": "Какой срок хранения данных предусмотрен для тарифа Business?",
+      "status": "success",
+      "request_id": "4b769d8b-b564-4b3e-bda7-649c050a546f",
+      "request_status": "completed",
+      "ttft_seconds": 2.4333,
+      "duration_seconds": 3.6966,
+      "text_chars": 159,
+      "error": null
+    },
+    {
+      "index": 3,
+      "query": "Сколько версий документов хранит NimbusDesk?",
+      "status": "success",
+      "request_id": "9d7d012b-d3f5-42cf-b029-83e5f2707dd6",
+      "request_status": "completed",
+      "ttft_seconds": 1.9611,
+      "duration_seconds": 2.5283,
+      "text_chars": 63,
+      "error": null
+    },
+    {
+      "index": 4,
+      "query": "Какой тариф подключён к моей организации?",
+      "status": "success",
+      "request_id": "cdd03371-a88c-402b-96e9-67506b0381bf",
+      "request_status": "completed",
+      "ttft_seconds": 2.0969,
+      "duration_seconds": 2.8038,
+      "text_chars": 82,
+      "error": null
+    },
+    {
+      "index": 5,
+      "query": "Проверь, есть ли сейчас проблемы с загрузкой файлов.",
+      "status": "success",
+      "request_id": "f85bac1d-89e2-4059-9c96-c9fa1674a2d9",
+      "request_status": "completed",
+      "ttft_seconds": 2.2861,
+      "duration_seconds": 3.893,
+      "text_chars": 200,
+      "error": null
+    },
+    {
+      "index": 6,
+      "query": "Как работает авторизация в NimbusDesk?",
+      "status": "success",
+      "request_id": "0f39e2d1-70f6-4a31-b7b7-f269e10f2f55",
+      "request_status": "completed",
+      "ttft_seconds": 1.9942,
+      "duration_seconds": 7.7034,
+      "text_chars": 759,
+      "error": null
+    },
+    {
+      "index": 7,
+      "query": "Какие возможности доступны для пользователей?",
+      "status": "success",
+      "request_id": "7e9104ac-813f-45fd-9986-24d8bc09a581",
+      "request_status": "completed",
+      "ttft_seconds": 1.9862,
+      "duration_seconds": 7.4468,
+      "text_chars": 698,
+      "error": null
+    },
+    {
+      "index": 8,
+      "query": "Что делать, если файл не загружается?",
+      "status": "success",
+      "request_id": "a30479ec-e49e-497f-b902-0bebd0077c51",
+      "request_status": "completed",
+      "ttft_seconds": 2.5035,
+      "duration_seconds": 13.2094,
+      "text_chars": 1162,
+      "error": null
+    },
+    {
+      "index": 9,
+      "query": "Какие ограничения действуют для хранилища?",
+      "status": "success",
+      "request_id": "808a074d-7253-4945-8d4b-b4272151deb9",
+      "request_status": "completed",
+      "ttft_seconds": 3.4217,
+      "duration_seconds": 10.3742,
+      "text_chars": 514,
+      "error": null
+    },
+    {
+      "index": 10,
+      "query": "Расскажи о возможностях сервиса NimbusDesk.",
+      "status": "success",
+      "request_id": "e1be5763-4be3-4111-adc5-e50fba95e07c",
+      "request_status": "completed",
+      "ttft_seconds": 4.0597,
+      "duration_seconds": 29.5846,
+      "text_chars": 1346,
+      "error": null
+    }
+  ]
+}
