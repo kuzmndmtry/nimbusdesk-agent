@@ -1,0 +1,55 @@
+# BASELINE. Единственное отличие candidate от baseline: [retrieval].mode (dense -> hybrid).
+[meta]
+name = "baseline"
+description = "Плотный поиск (эмбеддинги) по базе знаний, top_k=5."
+
+[llm]
+provider = "gigachat"
+model = "GigaChat-2-Pro"
+temperature = 0.1
+top_p = 0.2
+max_output_tokens = 700
+call_timeout_s = 45          # общий срок одного вызова модели
+queue_timeout_s = 60         # ожидание свободного слота у провайдера (llm_max_parallel)
+
+[prompt]
+version = "system-v1"
+file = "prompts/system_v1.md"
+
+[embeddings]
+provider = "auto"            # gigachat, если задан ключ, иначе hash (офлайн-режим)
+
+[retrieval]
+mode = "dense"
+top_k = 5
+candidate_pool = 20
+min_score = 0.0
+rrf_k = 60
+max_chunk_chars_for_model = 700
+fallback_lexical_on_vector_failure = true
+
+[memory]
+top_k = 5
+max_value_chars = 300
+
+[context]
+history_max_turns = 6
+max_user_chars = 4000
+tool_result_max_chars = 3500
+
+[budget]
+max_llm_calls = 5
+max_tool_calls = 6
+max_repeated_calls = 2       # повторы одинакового вызова сверх первого; при превышении запрос останавливается
+request_deadline_s = 90
+max_input_tokens = 6000      # оценка до вызова модели
+max_cost = 8.0              # RUB, оценка между шагами (по usage завершённых вызовов); ~16 тыс. токенов GigaChat-2-Pro
+max_active_requests = 8
+llm_max_parallel = 1         # у GigaChat для физлиц поток генерации один; для юрлиц можно увеличить
+admission_wait_s = 30
+
+[retry]
+llm_max_attempts = 3
+backoff_base_s = 0.6
+backoff_max_s = 8
+tool_max_attempts = 3

@@ -1,0 +1,49 @@
+name: nimbusdesk
+services:
+  postgres:
+    image: postgres:16.4-alpine
+    environment: {POSTGRES_USER: nimbus, POSTGRES_PASSWORD: nimbus, POSTGRES_DB: nimbus}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U nimbus"], interval: 3s, timeout: 3s, retries: 20}
+  qdrant:
+    image: qdrant/qdrant:v1.11.3
+    volumes: [qdrantdata:/qdrant/storage]
+    ports: ["127.0.0.1:6333:6333"]
+  jaeger:                       # просмотр трасс: http://localhost:16686 (сервис nimbus-agent)
+    image: jaegertracing/all-in-one:1.62.0
+    environment: {COLLECTOR_OTLP_ENABLED: "true"}
+    ports: ["127.0.0.1:16686:16686"]
+  domain:                       # сервис предметной области (отдельный HTTP-сервис поверх data/service_state.json)
+    build: .
+    command: ["python", "-m", "nimbus_domain.server"]
+    env_file: .env
+    environment:
+      PORT: "8081"
+      DOMAIN_DB: /data/domain.db
+      STATE_FILE: /app/data/service_state.json
+      DOMAIN_TEST_MODE: ${DOMAIN_TEST_MODE:-1}
+    volumes: [domaindata:/data]
+    ports: ["127.0.0.1:8081:8081"]
+    restart: unless-stopped
+  app:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://nimbus:nimbus@postgres:5432/nimbus
+      QDRANT_URL: http://qdrant:6333
+      DOMAIN_URL: http://domain:8081
+      OTLP_HTTP_URL: http://jaeger:4318
+      DATA_DIR: /app/data
+      ACTIVE_CONFIG: ${ACTIVE_CONFIG:-baseline}
+      ALLOW_TEST_OVERRIDES: ${ALLOW_TEST_OVERRIDES:-1}
+      GIGACHAT_CREDENTIALS: ${GIGACHAT_CREDENTIALS:-}
+    volumes: ["./certs:/app/certs:ro"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_started}
+      domain: {condition: service_started}
+      jaeger: {condition: service_started}
+    ports: ["127.0.0.1:8080:8080"]
+    restart: unless-stopped
+volumes: {pgdata: {}, qdrantdata: {}, domaindata: {}}
