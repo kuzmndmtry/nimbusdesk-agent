@@ -128,6 +128,20 @@ def call_domain_tool(
 
     return response.json()
 
+def get_user_memories(authorization: str | None) -> list[dict]:
+    if not authorization:
+        return []
+
+    try:
+        response = httpx.get(
+            f"{DOMAIN_API_URL.rstrip('/')}/memory",
+            headers={"Authorization": authorization},
+            timeout=10.0,
+        )
+        response.raise_for_status()
+        return response.json().get("memories", [])
+    except httpx.HTTPError:
+        return []
 
 def run_tools(
     message: str,
@@ -237,6 +251,17 @@ def chat(
             status_code=502,
             detail="Tool execution failed",
         ) from exc
+    # Получаем персональную память пользователя.
+    memories = get_user_memories(authorization)
+
+    memory_context = (
+        "\n".join(
+            f"{item['memory_key']}: {item['memory_value']}"
+            for item in memories
+        )
+        if memories
+        else "Сохранённая память отсутствует."
+    )
 
     # 2. Ищем документы в RAG.
     try:
@@ -289,11 +314,16 @@ def chat(
 7. Если используешь инструмент, опирайся на возвращённые им данные.
 8. Не утверждай, что обращение создано: такой операции пока нет.
 9. Отвечай понятно и по существу.
+10. Учитывай персональные предпочтения пользователя из раздела памяти,
+    если они относятся к вопросу.
 """
 
     user_prompt = f"""
 Вопрос пользователя:
 {message}
+
+Персональная память пользователя:
+{memory_context}
 
 Документы базы знаний:
 {document_context}
@@ -303,6 +333,7 @@ def chat(
 
 Подготовь ответ на вопрос.
 """
+
 
     # 5. Вызываем локальную LLM.
     try:

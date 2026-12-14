@@ -3,9 +3,11 @@ import os
 import hmac
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import FastAPI, HTTPException, Header
+from pydantic import BaseModel, Field
+import psycopg
 
-from nimbus.storage.db import check_database
+from nimbus.storage.db import check_database, DATABASE_URL
 
 
 app = FastAPI(title="NimbusDesk Domain API", version="0.2.0")
@@ -147,3 +149,107 @@ def get_ticket(
             return ticket
 
     raise HTTPException(status_code=404, detail="Ticket not found")
+
+class MemoryRequest(BaseModel):
+    memory_key: str = Field(min_length=1, max_length=100)
+    memory_value: str = Field(min_length=1, max_length=1000)
+
+
+@app.post("/memory")
+def save_memory(
+    request: MemoryRequest,
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO agent.user_memory
+                    (user_id, tenant_id, memory_key, memory_value)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT (user_id, memory_key)
+                DO UPDATE SET
+                    tenant_id = EXCLUDED.tenant_id,
+                    memory_value = EXCLUDED.memory_value,
+                    updated_at = now()
+                RETURNING id, memory_key, memory_value
+                """,
+                (
+                    identity["user_id"],
+                    identity["tenant_id"],
+                    request.memory_key,
+                    request.memory_value,
+                ),
+            )
+            row = cur.fetchone()
+
+    return {
+        "id": row[0],
+        "memory_key": row[1],
+        "memory_value": row[2],
+        "status": "saved",
+    }
+
+
+@app.get("/memory")
+def get_memory(
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT memory_key, memory_value, updated_at
+                FROM agent.user_memory
+                WHERE user_id = %s AND tenant_id = %s
+                ORDER BY updated_at DESC
+                """,
+                (identity["user_id"], identity["tenant_id"]),
+            )
+            rows = cur.fetchall()
+
+    return {
+        "user_id": identity["user_id"],
+        "memories": [
+            {
+                "memory_key": row[0],
+                "memory_value": row[1],
+                "updated_at": row[2].isoformat(),
+            }
+            for row in rows
+        ],
+    }
+
+
+@app.delete("/memory/{memory_key}")
+def delete_memory(
+    memory_key: str,
+    authorization: str | None = Header(default=None),
+):
+    identity = get_identity(authorization)
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM agent.user_memory
+                WHERE user_id = %s
+                  AND tenant_id = %s
+                  AND memory_key = %s
+                """,
+                (
+                    identity["user_id"],
+                    identity["tenant_id"],
+                    memory_key,
+                ),
+            )
+            deleted = cur.rowcount
+
+    if deleted == 0:
+        raise HTTPException(status_code=404, detail="Memory not found")
+
+    return {"status": "deleted", "memory_key": memory_key}
